@@ -224,15 +224,12 @@ function extractStreamUrlFromPayload(payload: unknown): string | null {
 // ---------------------------------------------------------------------------
 
 export default function App() {
-  // Navigation between the 3 required views
   const [activeView, setActiveView] = useState<AppView>('landing');
   const [licenseModalOpen, setLicenseModalOpen] = useState(false);
 
-  // App view (Extractor) state
   const [movieQuery, setMovieQuery] = useState('');
   const [providerUrl, setProviderUrl] = useState('');
 
-  // TMDB metadata state
   const [tmdbResults, setTmdbResults] = useState<TMDBMovie[]>([]);
   const [selectedMovie, setSelectedMovie] = useState<TMDBMovie | null>(null);
   const [movieLogoUrl, setMovieLogoUrl] = useState<string | null>(null);
@@ -241,13 +238,11 @@ export default function App() {
   const [isSearchingTmdb, setIsSearchingTmdb] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
-  // Extraction state
   const [isExtracting, setIsExtracting] = useState(false);
   const [diagnostic, setDiagnostic] = useState<DiagnosticInfo | null>(null);
   const [extractedUrl, setExtractedUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  // Player state
   const playerContainerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hlsRef = useRef<HlsInstance | null>(null);
@@ -267,7 +262,6 @@ export default function App() {
   const [showQualityMenu, setShowQualityMenu] = useState(false);
   const [playerError, setPlayerError] = useState<string | null>(null);
 
-  // Document title & typography injection
   useEffect(() => {
     document.title = 'FilmexProxy — Cleaner URL Streaming';
     if (!document.querySelector('link[data-filmex-fonts]')) {
@@ -280,10 +274,6 @@ export default function App() {
     }
     void loadHlsLibrary();
   }, []);
-
-  // -------------------------------------------------------------------------
-  // TMDB Integration
-  // -------------------------------------------------------------------------
 
   const getTmdbKey = useCallback(() => {
     const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
@@ -415,10 +405,6 @@ export default function App() {
     };
   }, [movieQuery, getTmdbKey, fetchMovieImages]);
 
-  // -------------------------------------------------------------------------
-  // Extraction Flow (/api/extract)
-  // -------------------------------------------------------------------------
-
   const handleExtractSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const target = providerUrl.trim();
@@ -519,10 +505,6 @@ export default function App() {
     }
   };
 
-  // -------------------------------------------------------------------------
-  // HLS Player Initialization (View 3)
-  // -------------------------------------------------------------------------
-
   useEffect(() => {
     if (activeView !== 'player') {
       if (hlsRef.current) {
@@ -611,10 +593,6 @@ export default function App() {
       }
     };
   }, [activeView, extractedUrl]);
-
-  // -------------------------------------------------------------------------
-  // Player Controls
-  // -------------------------------------------------------------------------
 
   const resetControlsTimeout = useCallback(() => {
     setControlsVisible(true);
@@ -750,7 +728,6 @@ export default function App() {
     }
   };
 
-  // Keyboard shortcuts inside View 3 (Player)
   useEffect(() => {
     if (activeView !== 'player') return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -790,7 +767,6 @@ export default function App() {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Computed properties
   const backdropUrl = useMemo(() => {
     if (!selectedMovie?.backdrop_path || backdropLoadError) return null;
     return `${TMDB_IMG_ORIGINAL}${selectedMovie.backdrop_path}`;
@@ -806,9 +782,6 @@ export default function App() {
 
   const displayMovieTitle = selectedMovie?.title || movieQuery.trim() || 'Stream Extraído';
 
-  // =========================================================================
-  // VISTA 3: EL REPRODUCTOR
-  // =========================================================================
   if (activeView === 'player' && extractedUrl) {
     return (
       <div
@@ -856,14 +829,12 @@ export default function App() {
           className="h-full w-full cursor-pointer object-contain"
         />
 
-        {/* Subtle Dark Scrim when paused or buffering */}
         <div
           className={`pointer-events-none absolute inset-0 bg-black/50 transition-opacity duration-500 ${
             !isPlaying || isBuffering ? 'opacity-100' : 'opacity-0'
           }`}
         />
 
-        {/* Top Bar inside Player */}
         <div
           onClick={(e) => e.stopPropagation()}
           className={`absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-4 bg-gradient-to-b from-black/90 via-black/45 to-transparent px-6 pb-10 pt-5 transition-opacity duration-300 ${
@@ -885,9 +856,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* Center Overlay: TMDB Transparent PNG Logo (on Pause) + Loading Spinner */}
         <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-6 px-8 pb-12">
-          {/* Movie PNG Logo centered when paused */}
           <div
             className={`flex flex-col items-center justify-center transition-opacity duration-500 ease-out ${
               !isPlaying && !isBuffering ? 'opacity-100' : 'opacity-0'
@@ -908,7 +877,6 @@ export default function App() {
             )}
           </div>
 
-          {/* Loading State: Circular Spinner + Exact Text */}
           {isBuffering && !playerError && (
             <div className="flex flex-col items-center gap-3">
               <div className="h-11 w-11 animate-spin rounded-full border-4 border-white/20 border-t-[#00e599]" />
@@ -918,7 +886,6 @@ export default function App() {
             </div>
           )}
 
-          {/* Center Play / Seek Controls (stacked cleanly below logo so zero overlap) */}
           {!isBuffering && !playerError && (
             <div
               className={`flex items-center justify-center gap-5 transition-opacity duration-300 ${
@@ -970,7 +937,6 @@ export default function App() {
           )}
         </div>
 
-        {/* Player Error Overlay */}
         {playerError && (
           <div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-black/90 p-6 text-center">
             <AlertTriangle className="mb-3 h-10 w-10 text-rose-400" />
@@ -985,14 +951,12 @@ export default function App() {
           </div>
         )}
 
-        {/* Bottom Custom Controls */}
         <div
           onClick={(e) => e.stopPropagation()}
           className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/95 via-black/75 to-transparent px-5 pb-5 pt-12 transition-opacity duration-300 sm:px-7 ${
             controlsVisible || !isPlaying ? 'opacity-100' : 'pointer-events-none opacity-0'
           }`}
         >
-          {/* Progress Bar */}
           <div className="group/seek relative mb-3.5 flex h-4 cursor-pointer items-center">
             <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/20 transition-all group-hover/seek:h-2">
               <div
@@ -1122,12 +1086,8 @@ export default function App() {
     );
   }
 
-  // =========================================================================
-  // VISTA 1 (LANDING) & VISTA 2 (APP EXTRACTOR)
-  // =========================================================================
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-[#0f111a] font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-slate-100 selection:bg-[#00e599]/30 selection:text-[#00e599]">
-      {/* Dynamic Background Layer */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0f111a]">
         {activeView === 'app' && backdropUrl ? (
           <img
@@ -1144,10 +1104,8 @@ export default function App() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#0f111a]/85 via-[#0f111a]/75 to-[#0f111a]" />
       </div>
 
-      {/* Navbar */}
       <header className="relative z-20 border-b border-white/[0.06] bg-[#0f111a]/75 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-8 px-6 py-4">
-          {/* Logo left */}
           <button
             type="button"
             onClick={() => setActiveView('landing')}
@@ -1157,7 +1115,6 @@ export default function App() {
             <span className="text-[#00e599]">Proxy</span>
           </button>
 
-          {/* Right nav links + CTA */}
           <div className="flex items-center gap-6 sm:gap-8 shrink-0">
             <nav className="hidden items-center gap-7 text-sm font-medium text-slate-300 md:flex">
               <button
@@ -1187,14 +1144,9 @@ export default function App() {
         </div>
       </header>
 
-      {/* =================================================================== */}
-      {/* VISTA 1: LANDING PAGE                                               */}
-      {/* =================================================================== */}
       {activeView === 'landing' && (
         <main className="relative z-10">
-          {/* Hero Section (2 Columns) */}
           <section className="mx-auto grid w-full max-w-7xl grid-cols-1 items-stretch gap-12 px-6 pb-20 pt-14 lg:grid-cols-12 lg:gap-10 lg:pt-20">
-            {/* Left Column */}
             <div className="flex flex-col justify-center lg:col-span-6">
               <h1 className="font-['Outfit',sans-serif] text-5xl font-extrabold leading-[1.02] tracking-tight [text-wrap:balance] sm:text-6xl xl:text-[64px]">
                 <span className="block text-white">FILMEXPROXY</span>
@@ -1229,10 +1181,8 @@ export default function App() {
               </div>
             </div>
 
-            {/* Right Column: Simulated Terminal / Code Editor */}
             <div className="flex flex-col justify-center lg:col-span-6">
               <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#161923] shadow-[0_30px_90px_rgba(0,0,0,0.65)]">
-                {/* Editor Top Chrome */}
                 <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#12141d] px-4 py-3">
                   <div className="flex items-center gap-2">
                     <span className="h-3 w-3 rounded-full bg-[#ff5f56]" />
@@ -1246,7 +1196,6 @@ export default function App() {
                   <div className="w-12" />
                 </div>
 
-                {/* Simulated Python Code */}
                 <pre className="overflow-x-auto p-5 font-['JetBrains_Mono',monospace] text-xs leading-6 text-slate-300 sm:p-6 sm:text-[13px]">
                   <code>
                     <span className="text-purple-400">from</span>{' '}
@@ -1335,7 +1284,6 @@ export default function App() {
             </div>
           </section>
 
-          {/* Arquitectura Section */}
           <section
             id="arquitectura"
             className="mx-auto w-full max-w-7xl border-t border-white/[0.06] px-6 py-20"
@@ -1388,14 +1336,9 @@ export default function App() {
         </main>
       )}
 
-      {/* =================================================================== */}
-      {/* VISTA 2: LA APP (TERMINAL EXTRACTOR)                                */}
-      {/* =================================================================== */}
       {activeView === 'app' && (
         <main className="relative z-10 mx-auto flex min-h-[calc(100vh-76px)] w-full max-w-4xl flex-col items-center justify-center px-4 py-12 sm:px-6">
-          {/* Terminal Window Container */}
           <div className="w-full overflow-hidden rounded-2xl border border-white/12 bg-[#141722]/85 shadow-[0_30px_100px_rgba(0,0,0,0.75)] backdrop-blur-2xl">
-            {/* Terminal Chrome Header with 3 dots */}
             <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0f111a]/80 px-5 py-3.5">
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 rounded-full bg-[#ff5f56]" />
@@ -1417,9 +1360,7 @@ export default function App() {
               </button>
             </div>
 
-            {/* Terminal Body */}
             <div className="p-6 sm:p-10">
-              {/* Header inside Terminal */}
               <div className="mb-8 text-center">
                 {movieLogoUrl && !logoLoadError ? (
                   <div className="mb-4 flex min-h-[72px] items-center justify-center">
@@ -1443,9 +1384,7 @@ export default function App() {
                 </p>
               </div>
 
-              {/* Form */}
               <form onSubmit={handleExtractSubmit} className="space-y-5">
-                {/* Input 1: NOMBRE DE LA PELÍCULA */}
                 <div className="relative">
                   <div className="mb-2 flex items-center justify-between">
                     <label
@@ -1500,7 +1439,6 @@ export default function App() {
                     )}
                   </div>
 
-                  {/* TMDB Suggestions Dropdown */}
                   {showSuggestions && tmdbResults.length > 0 && (
                     <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-white/10 bg-[#121521]/95 shadow-2xl backdrop-blur-xl">
                       <ul className="max-h-56 divide-y divide-white/5 overflow-y-auto">
@@ -1533,7 +1471,6 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Input 2: URL DEL PROVEEDOR */}
                 <div>
                   <label
                     htmlFor="app-provider-url"
@@ -1568,7 +1505,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Green Submit Button */}
                 <button
                   type="submit"
                   disabled={isExtracting}
@@ -1588,7 +1524,6 @@ export default function App() {
                 </button>
               </form>
 
-              {/* Loading Message */}
               {isExtracting && (
                 <div className="mt-6 flex items-center justify-center gap-3 rounded-xl border border-[#00e599]/25 bg-[#00e599]/5 px-4 py-4 text-sm font-medium text-[#00e599]">
                   <Loader2 className="h-4 w-4 animate-spin shrink-0" />
@@ -1596,7 +1531,6 @@ export default function App() {
                 </div>
               )}
 
-              {/* Diagnostic Error */}
               {diagnostic && (
                 <div
                   role="alert"
@@ -1625,7 +1559,6 @@ export default function App() {
                 </div>
               )}
 
-              {/* Extraction Result */}
               {extractedUrl && !isExtracting && (
                 <div className="mt-7 space-y-4 border-t border-white/10 pt-6">
                   <div className="space-y-1.5">
@@ -1638,7 +1571,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Result Action Buttons */}
                   <div className="flex flex-wrap items-center gap-3">
                     <button
                       type="button"
@@ -1684,7 +1616,6 @@ export default function App() {
         </main>
       )}
 
-      {/* License / Source Code Modal */}
       {licenseModalOpen && (
         <div
           onClick={() => setLicenseModalOpen(false)}
