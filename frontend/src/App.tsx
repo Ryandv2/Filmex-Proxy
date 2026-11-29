@@ -191,6 +191,15 @@ function extractStreamUrlFromPayload(payload: unknown): string | null {
   }
   if (typeof payload === 'object') {
     const obj = payload as Record<string, unknown>;
+
+    // 1. NUEVO: Buscar dentro de payload.video (la respuesta real de tu backend)
+    if (obj.video && typeof obj.video === 'object') {
+      const videoObj = obj.video as Record<string, unknown>;
+      if (typeof videoObj.url === 'string' && videoObj.url.trim()) return videoObj.url.trim();
+      if (typeof videoObj.proxy_url === 'string' && videoObj.proxy_url.trim()) return videoObj.proxy_url.trim();
+    }
+
+    // 2. Buscar en las claves tradicionales
     const candidateKeys = [
       'url',
       'stream_url',
