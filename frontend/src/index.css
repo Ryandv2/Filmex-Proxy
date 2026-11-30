@@ -13,3 +13,30 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Sliders del reproductor (progreso y volumen) */
+.filmex-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.filmex-range::-webkit-slider-runnable-track { background: transparent; height: 100%; }
+.filmex-range::-moz-range-track { background: transparent; height: 100%; }
+.filmex-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 0;
+  margin-top: 0;
+}
+.filmex-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 0;
+}
