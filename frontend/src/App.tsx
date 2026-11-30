@@ -1,8 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Hls, { type Level, type MediaPlaylist } from 'hls.js';
-import heroMovieStill from './assets/images/hero_movie_still_1795963165679.jpg';
+// Imagen opcional del hero: si existe en src/assets/images/ se usa; si no, se muestra el degradado.
+const heroImageModules = import.meta.glob('./assets/images/hero_movie_still_*.{jpg,jpeg,png,webp}', {
+  eager: true,
+  import: 'default',
+}) as Record<string, string>;
+const heroMovieStill: string = Object.values(heroImageModules)[0] ?? '';
 import {
-  AlertCircle,
+  CircleAlert as AlertCircle,
   ArrowLeft,
   ArrowRight,
   Captions,
@@ -15,7 +20,7 @@ import {
   Languages,
   Layers,
   Link2,
-  Loader2,
+  LoaderCircle as Loader2,
   Maximize,
   Minimize,
   Pause,
@@ -208,13 +213,19 @@ function formatTrackLabel(track: MediaPlaylist, fallbackPrefix: string, index: n
   return `${fallbackPrefix} ${index + 1}`;
 }
 
+// Se rellena en runtime desde /api/config (TMDB_API_KEY de Render); no requiere recompilar.
+let runtimeTmdbKey = '';
+
 function buildTmdbHeadersAndQuery(): {
   headers: Record<string, string>;
   apiKeyParam: string;
   hasCredentials: boolean;
 } {
-  const token = (import.meta.env.VITE_TMDB_TOKEN as string | undefined)?.trim() || '';
-  const apiKey = (import.meta.env.VITE_TMDB_API_KEY as string | undefined)?.trim() || '';
+  const envToken = (import.meta.env.VITE_TMDB_TOKEN as string | undefined)?.trim() || '';
+  const envKey = (import.meta.env.VITE_TMDB_API_KEY as string | undefined)?.trim() || '';
+  // Un token v4 (Bearer) es largo; una API key v3 mide 32 caracteres.
+  const token = envToken || (runtimeTmdbKey.length > 40 ? runtimeTmdbKey : '');
+  const apiKey = envKey || (runtimeTmdbKey && runtimeTmdbKey.length <= 40 ? runtimeTmdbKey : '');
 
   if (token) {
     return {
@@ -391,6 +402,16 @@ export default function App() {
   const hasAudioOptions = audioTracks.length > 1;
   const hasSubtitleOptions = subtitleTracks.length > 0;
   const hasAnySettings = hasQualityOptions || hasAudioOptions || hasSubtitleOptions;
+
+  // Leer la clave de TMDB desde el backend al iniciar
+  useEffect(() => {
+    fetch('/api/config')
+      .then((r) => r.json())
+      .then((c: { tmdbKey?: string }) => {
+        if (typeof c?.tmdbKey === 'string') runtimeTmdbKey = c.tmdbKey.trim();
+      })
+      .catch(() => {});
+  }, []);
 
   const absoluteVideoUrl = useMemo(() => {
     if (!extractedVideoUrl) return '';
@@ -1560,7 +1581,7 @@ export default function App() {
               <div className="mt-14 sm:mt-16 mx-auto max-w-5xl">
                 <div className="relative rounded-2xl border border-white/15 bg-[#090b12] shadow-[0_36px_100px_rgba(0,0,0,0.75)] overflow-hidden">
                   <div className="relative aspect-video w-full overflow-hidden">
-                    {!heroImageFailed ? (
+                    {heroMovieStill && !heroImageFailed ? (
                       <img
                         src={heroMovieStill}
                         alt="Vista previa del reproductor cinematográfico FilmexProxy"
